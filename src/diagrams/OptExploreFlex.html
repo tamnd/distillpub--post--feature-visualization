@@ -1,0 +1,383 @@
+<!--
+  Copyright 2018 Google LLC
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<div class="controls">
+  {{#each config_var_groups as config_var_group}}
+    <div class="config-group">
+      {{#each config_var_group as config_var}}
+        <div class="config config-{{config_var.type}}" data-config-name={{config_var.name}}>
+      
+      
+          {{#if config_var.type == "icon"}}
+            <div class="icons">
+            {{#each range(config_var.values.length) as n}}
+              <div
+                class="icon {{(var_values_safe[config_var.name] == n)? 'selected' : ''}}"
+                on:click="setDeep('var_values.'+config_var.name, n)"
+                style="width: {{icon_size}}px; height: {{icon_size}}px;"
+                >
+                <div class="inner" style="margin: {{(icon_size-sprite_size)/2}}px; transform:scale({{icon_size/sprite_size}});">
+                  <div class="inner" style="
+                      background: {{sprite_background}};
+                      background-position: 
+                        {{icon_x_pos_after_override(keyvalue(config_var.name, n))}}px
+                        {{icon_y_pos_after_override(keyvalue(config_var.name, n))}}px;
+                      width: {{sprite_size}}px;
+                      height: {{sprite_size}}px;"
+                    >
+                  </div>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+          {{/if}}
+      
+          {{#if config_var.type == "binary"}}
+            <label>
+              <input type="checkbox" on:change="setDeep('var_values.'+config_var.name, +this.checked)" checked="{{var_values_safe[config_var.name]}}">
+              {{{human_readable(config_var.label, strings)}}}
+            </label>
+          {{/if}}
+          
+          {{#if config_var.type != "binary" && config_var.type != "icon" }}
+            <label>
+              <span>
+                {{{human_readable(config_var.label, strings)}}}
+                <span class="value">({{config_var.values[var_values_safe[config_var.name]] + (units.get(config_var.name) || '') }})</span>
+              </span>
+            </label>
+            <div style="width: 100px;">
+              <d-slider type="range"
+                min=1 max={{config_var.values.length}} step={{1}} ticks
+                value={{var_values_safe[config_var.name]+1}}
+                on:input="setDeep('var_values.'+config_var.name, this.value-1)">
+              </d-slider>
+            </div>
+          {{/if}}
+        
+        </div>
+      {{/each}}
+    </div>
+  {{/each}}
+  {{#if explain_text != ""}}
+    <div class="explain">
+      {{explain_text}}
+    </div>
+  {{/if}}
+</div>
+
+<div class="images">
+  {{#each display_offsets as offset, index}}
+    <div class="outer" style="width: {{size}}px; height: {{size}}px;">
+      <div class="inner" style="
+            background-image: {{sprite_background}};
+            background-position: {{offset.x}}px {{offset.y}}px;
+            width: {{sprite_size}}px; height: {{sprite_size}}px;
+            margin: {{(size-sprite_size)/2}}px;
+            transform:scale({{size/sprite_size}});"
+        >
+      </div>
+      <figcaption>
+        Step {{steps[index]}}
+      </figcaption>
+    </div>
+  {{/each}}
+</div>
+
+<style>
+
+.controls {
+  display: flex;
+  flex-flow: row;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+/* Icons */
+
+.icons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  border-bottom: 1px solid #dddddd;
+}
+
+.icons .icon {
+  cursor: pointer;
+  padding-bottom: 5px;
+  margin-bottom: -1px;
+  
+  margin-left: 3px;
+  margin-right: 3px;
+}
+
+.icons .icon:first-of-type {
+  margin-left: 0px;
+}
+
+.icons .icon:last-of-type {
+  margin-right: 0px;
+}
+
+.icons .icon.selected {
+  opacity: 100%;
+  border-bottom: 3px solid #ff6600;
+}
+
+.icon div {
+  opacity: 0.666;
+  image-rendering: auto;
+}
+
+.icon.selected div {
+  opacity: 1;
+}
+
+/* Config Group */
+
+.config-group {
+  display: inline-block;
+  margin-right: 20px;
+}
+
+.config-group:last-of-type {
+  margin-right: 0;
+}
+
+.config-group .config {
+  display: block;
+}
+
+.config-binary {
+  width: auto;
+}
+
+.config-range {
+  width: 140px;
+  overflow: visible;
+  white-space: nowrap;
+}
+.config-group .config input[type="range"] {
+  width: 100%;
+  margin: 0px;
+  padding: 0px;
+  margin-top: 3px;
+}
+
+.config-group span.value {
+  display: inline-block;
+  width: 35px;
+}
+  
+.explain {
+  display: inline-block;
+  width: 200px;
+  vertical-align: top;
+}
+
+.images {
+}
+
+.images .outer {
+  display: inline-block;
+  padding-right: 5px;
+}
+
+.images .outer:last-of-type {
+  padding-right: 0;
+}
+
+.inner {
+  image-rendering: pixelated;
+}
+</style>
+
+
+<script>
+  import { setDeep } from 'svelte-extras';
+
+  function range(n){
+    var ret = [];
+    for (var i = 0; i < n; ++i) ret.push(i);
+    return ret;
+  }
+  
+  function obj_update(a, b){
+    var ret = {};
+    for (var k in a) ret[k] = a[k];
+    for (var k in b) ret[k] = b[k];
+    return ret;
+  }
+
+  function vars_to_position(dim_vars, vals){
+    var sum = 0;
+    var dim_spacing = 1;
+    var dim_spacings = [];
+    for (var i = dim_vars.length-1; i >= 0; i--){
+      dim_spacings.push(dim_spacing);
+      dim_spacing *= dim_vars[i].values.length;
+    }
+    dim_spacings.reverse();
+    for (var i = 0; i < dim_vars.length; i++){
+      var dim_var = dim_vars[i];
+      var val = vals[dim_var.name] || 0;
+      sum += val * dim_spacings[i];
+    }
+    return sum;
+  }
+  
+  function select_obj_by_name(objs, name){
+    for (var obj of objs){
+      if (obj.name == name){
+        return obj
+      }
+    }
+    const names = objs.map( o => o.name )
+    console.error("Did not find "+ name + " in " + names + "!")
+  }
+  
+  function keyvalue(k,v){
+    var ret = {};
+    ret[k] = v;
+    return ret;
+  }
+
+
+  function load_spritemap(name, settings) {
+    this.set({sprite_path: "images/" + name + ".jpg", });
+
+    const all_vars = settings.config.x_vars.concat(settings.config.y_vars);
+    const step_var = all_vars.filter(v => v.name == "steps" || v.name == "step")[0];
+    const adjusted_config = {
+      sprite_size: settings.config.size,
+      x_vars: settings.config.x_vars,
+      y_vars: settings.config.y_vars,
+      configurable: all_vars
+        .filter(v => v.name != "steps" && v.values.length > 0)
+        .map(v => v.name),
+      display: step_var.values
+        .map((val, i) => keyvalue(step_var.name, i)),
+    }
+    this.set(adjusted_config);
+    this.set(settings);
+  }
+  
+  function human_readable(key, strings) {
+    if (strings.has(key)) {
+      return strings.get(key);
+    } else {
+      return key.split('_').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' ');
+    }
+  }
+
+  export default {
+    data() {
+      return {
+        spritemap_name: "",
+        sprite_path: "",
+        size: 136,
+        sprite_size: 1,
+        x_vars: [],
+        y_vars: [],
+        var_values: {},
+        display: [{}],
+        configurable: [],
+        explain_text: "",
+        icon_size: 44,
+        icon_var_values: {},
+        strings: new Map([
+          ['default_transforms', 'Transforms'],
+          ['pyramid', 'Decorrelate'],
+          ['tv', 'Total Variation'],
+          ['l1', 'L<sub>1</sub>'],
+          ['random_rotate', 'Rotate'],
+          ['random_scale', 'Scale'],
+          ['learning rate', 'LR'],
+        ]),
+        units: new Map([
+          ['jitter', 'px'],
+          ['random_rotate', '°'],
+          ['random_scale', '×'],
+        ]),
+        steps: [
+          1, 32, 128, 256, 2048
+        ]
+      }
+    },
+    computed: {
+      
+      sprite_background: sprite_path => 
+        (sprite_path == "")? "#DDD" : "url("+sprite_path+")",
+      
+      all_vars: (x_vars, y_vars) => x_vars.concat(y_vars),
+      
+      var_values_safe: (all_vars, var_values) => {
+        var defaults = [];
+        for (var config_var of all_vars){
+          defaults[config_var.name] = config_var.default || 0;
+        }
+        return obj_update(defaults, var_values);
+      },
+      
+      icon_var_values_safe: (all_vars, var_values, icon_var_values) => {
+        var values = {};
+        for (var config_var of all_vars){
+          var name = config_var.name;
+          values[name] = icon_var_values[name] || config_var.default || var_values[name] || 0;
+        }
+        return values;
+      },
+      
+      config_var_groups: (all_vars, configurable) => {
+        const result =  configurable.map(group => {
+          if (!(group instanceof Array)) group = [group];
+          return group
+            .map(config_var_name => select_obj_by_name(all_vars, config_var_name));
+        });
+        return result;
+      },
+      
+      x_pos_after_override: (x_vars, var_values_safe, sprite_size) => (
+        (var_value_override) => -sprite_size*vars_to_position(x_vars, obj_update(var_values_safe, var_value_override))
+      ),
+      
+      y_pos_after_override: (y_vars, var_values_safe, sprite_size) => (
+        (var_value_override) => -sprite_size*vars_to_position(y_vars, obj_update(var_values_safe, var_value_override))
+      ),
+    
+      icon_x_pos_after_override: (x_vars, icon_var_values_safe, sprite_size) => (
+        (var_value_override) => -sprite_size*vars_to_position(x_vars, obj_update(icon_var_values_safe, var_value_override))
+      ),
+      
+      icon_y_pos_after_override: (y_vars, icon_var_values_safe, sprite_size) => (
+        (var_value_override) => -sprite_size*vars_to_position(y_vars, obj_update(icon_var_values_safe, var_value_override))
+      ),
+      
+      display_offsets: (x_pos_after_override, y_pos_after_override, display) => {
+        return display.map(display_values => ({
+          x:  x_pos_after_override(display_values),
+          y:  y_pos_after_override(display_values),
+        }))
+      },
+      
+
+    },
+    components: {},
+    methods: {setDeep, load_spritemap},
+    helpers: {range, keyvalue, human_readable}
+  }
+</script>

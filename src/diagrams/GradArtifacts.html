@@ -1,0 +1,99 @@
+<!--
+  Copyright 2018 Google LLC
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<div class="layers">
+  {{#each range(12) as n}}
+    <div class="outer">
+      <div class="grad" style="
+        background-position: -{{sprite_size*(n+1)}}px -{{sprite_size*0}}px;
+        transform: scale({{size/sprite_size}});
+        filter:  contrast(200%);
+        margin: {{(size-sprite_size)/2}}px;
+        width: {{sprite_size}}px;
+        height: {{sprite_size}}px; "></div>
+      <figcaption>{{layers[n]}}</figcaption>
+    </div>
+    <div class="{{(n == 1 || n == 3 || n == 5 || n == 10)? 'op highlight' : 'op'}}" style="
+      top: 45px;
+      width:{{margin-12}}px;
+      height:{{size+10}}px;
+      background: {{(n == 1 || n == 3 || n == 5 || n == 10)? '#ff6600' : (n == 11)? 'white' : 'hsl(240, 50%, 90%)'}};
+      border-radius:4px;" data-n="{{n}}">
+    </div>
+  {{/each}}
+</div>
+
+
+<style>
+  .layers {
+    margin-top: 25px;
+    display: flex;
+    flex-flow: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .outer {
+    margin-top: 5px;
+    margin-bottom: 15px;
+    margin-left: 4px;
+    margin-right: 4px;
+  }
+  .outer:first-of-type {
+    margin-left: 0;
+  }
+  .outer:last-of-type {
+    margin-right: 0;
+  }
+  .grad {
+    /*width: 224px;*/
+    /*height: 224px;*/
+    background: url("images/layer_gradients_spritemap_4.jpeg");
+  }
+  .outer figcaption {
+    margin-top: 10px;
+  }
+  .highlight::before {
+    content: "←";
+    position: relative;
+    left: -3px;
+    top: -25px;
+    color: #888;
+  }
+</style>
+
+
+<script>
+function range(n){
+  var ret = [];
+  for (var i = 0; i < n; ++i) ret.push(i);
+  return ret;
+}
+  export default {
+    data() {
+      return {
+        size: 70,
+        sprite_size: 224,
+        margin: 20,
+        layers: ["input", "conv2d0", "conv2d1", "conv2d2",
+               "mixed3a", "mixed3b",
+               "mixed4a", "mixed4b", "mixed4c", "mixed4d", "mixed4e",
+               "mixed5a", "mixed5b"],
+      }
+    },
+    computed: {   },
+    helpers: {range}
+  }
+</script>

@@ -1,0 +1,148 @@
+<!--
+  Copyright 2018 Google LLC
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<div class="icons">
+  {{#each icon_ns as n}}
+    <div class="icon {{(selected == n)? 'selected' : ''}}"
+         on:click='set({selected: n})'
+      >
+        <Sprite bind:src_class=icon_src_class 
+        size=44 
+        sprite_size={{icon_scale*sprite_size}} 
+        y={{(1-icon_scale)/2 + n/icon_scale}} 
+        x={{(1-icon_scale)/2 + icon_x/icon_scale}} 
+        hover_scale={{44/sprite_size/icon_scale}} />
+
+    </div>
+  {{/each}}
+</div>
+<div class="images">
+  {{#each image_ns as n}}
+    <div>
+      <Sprite bind:src_class 
+      bind:size 
+      bind:sprite_size 
+      bind:y=selected 
+      x={{n}} 
+        hover={{false}}  />
+      <br style="clear:left">
+      <figcaption style="max-width: {{size}}px;" >{{{label_func(n, selected)}}}</figcaption>
+    </div>
+  {{/each}}
+</div>
+
+
+<style>
+
+
+.icons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #dddddd;
+}
+
+.icons .icon {
+  cursor: pointer;
+  padding-bottom: 5px;
+  margin-bottom: -1px;
+  
+  margin-left: 3px;
+  margin-right: 3px;
+}
+
+.icons .icon:first-of-type {
+  margin-left: 0px;
+}
+
+.icons .icon:last-of-type {
+  margin-right: 0px;
+}
+
+.icons .icon.selected {
+  opacity: 100%;
+  border-bottom: 3px solid #ff6600;
+}
+
+.icon div {
+  opacity: 0.666;
+  image-rendering: auto;
+}
+
+.icon.selected div {
+  opacity: 1;
+}
+
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  /*justify-content: space-between;*/
+  top: 0px;
+}
+.images > div {
+  /*width: 180px;*/
+  margin-right: 5px;
+}
+.images > div:last-child {
+  margin-right: 0;
+}
+.images div img {
+  width: 100%;
+  height: 100%;
+  background-color: #EEE;
+}
+
+figcaption {
+  margin-top: 6px;
+  /*margin-bottom: 6px;*/
+}
+</style>
+
+<script>
+  import Sprite from "./Sprite.html";
+  function range(n, inverted){
+    var ret = [];
+    if (inverted) {
+      for (var i = 0; i < n; ++i) ret.push(n-i-1);      
+    } else {
+      for (var i = 0; i < n; ++i) ret.push(i);
+    }
+    return ret;
+  }
+  export default {
+    data() {
+      return {
+        n_icons: 4,
+        n_images: 6,
+        selected: 0,
+        sprite_size: 128,
+        size: 160,
+        src_class: "",
+        label_func: n => "Image " + n,
+        icon_src_class: "",
+        icon_scale: 0.5,
+        backwards: false
+      }
+    },
+    computed: {
+      icon_ns: (n_icons, backwards) => range(n_icons, backwards),
+      image_ns: n_images => range(n_images, false)
+    },
+    components: {Sprite}
+  }
+</script>

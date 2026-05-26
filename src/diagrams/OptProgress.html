@@ -1,0 +1,85 @@
+<!--
+  Copyright 2018 Google LLC
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<div class="container">
+
+  {{#each range(4) as x, index}}
+    <div>
+      <Sprite src_class='sprite_opt_progress' x={{x}} y=0 sprite_size=180 size=140 pixelated={{false}}/>
+      <figcaption>
+        Step {{steps[index]}}
+      </figcaption>
+    </div>
+    <div class="arrowbox">
+      {{#if x != 3}}→{{/if}}
+    </div>
+  {{/each}}
+  
+</div>
+
+
+<style>
+
+  .sprite_opt_progress {
+    background-image: url("images/opt_progress_mixed4a-11.png");
+  }
+  
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: stretch;
+    margin-bottom: 5px;
+  }
+  
+  .container > div {
+    /*margin-bottom: 28px;*/
+  }
+  
+  .container .sprite {
+    /*flex: 1 1 auto;*/
+    align-self: stretch;
+  }
+  
+  .container .arrowbox {
+    color: #888;
+    display: flex;
+    align-items: center;
+    margin-left: 5px;
+    margin-right: 5px;
+    width: 14px;
+  }
+
+</style>
+
+
+<script>
+  import Sprite from "./Sprite.html";
+  
+  function range(n){
+    return Array(n).fill().map((_, i) => i);
+  }
+  
+  export default {
+    data() {
+      return {
+        sprite_scale: 1.0,
+        steps: [0,4,48,2048]
+      }
+    },
+    components: { Sprite },
+    helpers: { range },
+  }
+</script>
