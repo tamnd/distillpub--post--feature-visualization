@@ -1809,7 +1809,7 @@ var template = function () {
 				size: 100,
 				sprite_scale: 1.0,
 				names: ["layer conv2d0", "layer mixed3a", "layer mixed4a", "layers mixed4b & mixed4c", "layers mixed4d & mixed4e"],
-				descriptions: ["Edges", "Textures", "Patterns", "Parts", "Objects"]
+				descriptions: ["Cạnh", "Kết cấu", "Mẫu hình", "Bộ phận", "Đối tượng"]
 			};
 		},
 

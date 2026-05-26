@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+
+<head>
+<meta charset="utf-8"/><link href="thumbnail.jpg" rel="icon" type="image/jpeg"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<script src="https://distill.pub/template.v2.js"></script>
+<style>
+    .optimize-nojitter-sprite {
+  background-image: url("images/optimize_nojitter_sprite_128.jpeg");
+}
+.optimize-jitter-sprite {
+  background-image: url("images/optimize_jitter_sprite_128.jpeg");
+}
+.steepst-dir-sprite {
+  background-image: url("images/steepest_dir_spritemap_14.jpg");
+}
+.interpolation-sprite {
+  background-image: url("images/interpolation.jpg");
+}
+d-fn {
+  line-height: 100%;
+}
+.example-vis {
+  display: flex;
+  flex-wrap: wrap;
+  flex-flow: row;
+  /*align-items: center;*/
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 240px;
+}
+.example-vis > .chunk {
+  /*width: calc(3 * 64px + 3 * 2px);*/
+  display: -ms-flexbox;
+  display: -webkit-flex;
+  display: flex;
+  flex-flow: column;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  /*--padding-right: 46px;*/
+  /*padding-right: 24px;*/
+}
+.example-vis > .chunk:last-child {
+  padding-right: 0px;
+}
+.example-vis > .chunk > img {
+  width: 64px;
+  height: 64px;
+  padding-right: 1px;
+  padding-bottom: 1px;
+  display: block;
+}
+.example-vis > .chunk > img:first {
+  padding-bottom: 10px;
+}
+.example-vis > .chunk > .big {
+  width: 147px;
+  height: 147px;
+}
+.example-vis > .chunk > figcaption {
+  margin-top: 15px;
+}
+
+.example-vis2 {
+  display: -ms-flexbox;
+  display: -webkit-flex;
+  display: flex;
+  flex-wrap: wrap;
+  /*align-items: center;*/
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.example-vis2 > .chunk > img {
+  width: 170px;
+  height: 170px;
+  padding-right: 10px;
+}
+.example-vis2 > .chunk > figcaption {
+  margin-top: 5px;
+}
+
+.draft {
+  border-left: 2px solid orange;
+  padding-left: 5px;
+  /*font-family: "Comic Sans MS", fantasy;*/
+  color: orange;
+}
+
+d-slider {
+  width: 100%;
+}
+
+d-title figure {
+  margin: 0;
+}
+
+.shaded-figure {
+  background-color: hsl(0, 0%, 97%);
+  border-top: 1px solid hsla(0, 0%, 0%, 0.1);
+  border-bottom: 1px solid hsla(0, 0%, 0%, 0.1);
+  padding: 30px 0;
+}
+
+code,
+tt {
+  padding: 0;
+  padding-top: 0.2em;
+  padding-bottom: 0.2em;
+  margin: 0;
+  font-size: 90%;
+  background-color: hsl(0, 0%, 96%);
+  border-radius: 3px;
+}
+
+figcaption code,
+figcaption tt {
+  color: rgba(0, 0, 0, 0.7);
+}
+
+code::before, 
+code::after,
+tt::before, 
+tt::after {
+  letter-spacing: -0.2em;
+  content: "\00a0";
+}
+
+figcaption,
+.figcaption {
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 12px;
+  line-height: 1.5em;
+}
+
+@media(min-width: 1024px) {
+figcaption,
+.figcaption {
+    font-size: 13px;
+  }
+}
+
+#fv-vs-attribution {
+  grid-auto-rows: 1fr; 
+  grid-row-gap: 30px;
+  grid-column-gap: 30px;
+  margin: 1em 0 1.5em 0;
+}
+
+#fv-vs-attribution .images {
+  display: grid; 
+  grid-auto-columns: 1fr; 
+  grid-auto-flow: column; 
+  grid-column-gap: 5px;
+}
+
+#fv-vs-attribution figcaption {
+   padding-top: 0.5em;
+}
+
+@media(min-width: 512px) {
+  #fv-vs-attribution {
+    grid-auto-columns: 1fr; 
+    grid-auto-flow: column; 
+    margin: 1em 0 1.5em 0;
+  }
+  
+  #fv-vs-attribution .images {
+    grid-column-gap: 10px;
+  }
+}
+
+/* Min-Height anti-reflow opgtimizations */
+
+/*
+#googlenet-examples {
+  grid-column: left / text;
+  min-height: 363px;
+}
+#example-optimization-comparison {
+  min-height: 368px;
+}
+#optimization-and-examples {
+  min-height: 276px;
+}
+
+@media (min-width: 960px) {
+  #example-optimization-comparison {
+    min-height: 418px;
+  }
+}
+
+@media (min-width: 1105px) {
+  #googlenet-examples {
+    grid-column: start / end;
+  }
+}
+
+@media (min-width: 1400px) {
+  #googlenet-examples {
+    min-height: 412px;
+  }
+}*/
+  </style>
+</head>
+<body>
+<d-front-matter>
+<script type="text/json">{
+  "title": "Trực Quan Hóa Đặc Trưng",
+  "description": "Cách mạng nơ-ron xây dựng hiểu biết của chúng về hình ảnh.",
+  "authors": [
+    {
+      "author": "Chris Olah",
+      "authorURL": "https://colah.github.io/",
+      "affiliation": "Google Brain Team",
+      "affiliationURL": "https://g.co/brain"
+    },
+    {
+      "author": "Alexander Mordvintsev",
+      "authorURL": "https://znah.net/",
+      "affiliation": "Google Research",
+      "affiliationURL": "https://research.google.com/"
+    },
+    {
+      "author": "Ludwig Schubert",
+      "authorURL": "https://schubert.io/",
+      "affiliation": "Google Brain Team",
+      "affiliationURL": "https://g.co/brain"
+    }
+  ]
+}</script>
+</d-front-matter>
+<d-title style="contain: style; overflow: visible;">
+<h1>Trực Quan Hóa Đặc Trưng</h1>
+<p style="grid-column: text;">Cách mạng nơ-ron xây dựng hiểu biết của chúng về hình ảnh</p>
+<figure class="base-grid">
+<div id="googlenet-examples" style="grid-column: screen; padding-left: 16px; padding-right: 16px;"></div>
+<figcaption style="grid-column: text;">
+      Trực quan hóa đặc trưng cho phép ta thấy GoogLeNet<d-cite key="szegedy2015going"></d-cite>, được huấn luyện trên ImageNet<d-cite key="deng2009imagenet"></d-cite>, xây dựng hiểu biết về hình ảnh qua nhiều tầng như thế nào.
+      Trực quan hóa của tất cả channel có trong <a href="appendix/">phụ lục</a>.
+    </figcaption>
+</figure>
+</d-title>
+<d-article>
+<p>Ngày càng có nhiều lý do để yêu cầu mạng nơ-ron phải diễn giải được với con người. Lĩnh vực diễn giải mạng nơ-ron ra đời từ nhu cầu đó. Khi trưởng thành, lĩnh vực này đang phát triển nhiều công cụ để nhìn vào bên trong mô hình.</p>
+<figure class="grid" id="fv-vs-attribution" style="">
+<div>
+<div class="images">
+<img src="images/objectives/neuron.png"/>
+<img src="images/objectives/channel.png"/>
+</div>
+<figcaption>
+<strong>Feature visualization</strong> answers questions about what a network -- or parts of a network -- are looking for by generating examples.
+    </figcaption>
+</div>
+<div>
+<div class="images">
+<img src="images/attribution-1.png">
+<img src="images/attribution-2.jpg" style="">
+</img></img></div>
+<figcaption>
+<strong>Attribution</strong>
+<d-footnote>
+        As a young field, neural network interpretability does not yet have standardized terminology.
+        Attribution has gone under many different names in the literature -- including "feature visualization"! -- but recent work seems to prefer terms like "attribution" and "saliency maps".
+      </d-footnote>
+    studies what part of an example is responsible for the network activating a particular way.
+    </figcaption>
+</div>
+</figure>
+<p>Bài viết này tập trung vào trực quan hóa đặc trưng. Đây là một công cụ mạnh, nhưng để dùng tốt cần nhiều chi tiết kỹ thuật. Chúng ta sẽ xem tối ưu hóa tạo hình ảnh như thế nào, vì sao nó dễ sinh nhiễu, và những thủ thuật nào làm kết quả đáng tin hơn.</p>
+<!--
+<p>
+  Neural network feature visualization is a powerful technique. It can answer questions about what a network -- or parts of a network -- are looking for by generating idealized examples of what the network is trying to find.
+  Along with attribution it forms one of the two main threads of research in neural network interpretability.
+</p> -->
+<!--
+<p>
+  Over the last few years, the field has made great strides in feature visualization. Actually getting it to work, however, involves a number of details. In this article, we examine the major issues and explore common approaches to solving them.
+</p>
+<p>
+  We find that remarkably simple methods can produce high-quality visualizations. Along the way we introduce a few tricks for exploring variation in what neurons react to, how they interact, and how to improve the optimization process.
+</p> -->
+<hr/>
+<!-- =================================================== -->
+<h2 id="optimization">Trực Quan Hóa Đặc Trưng Bằng Tối Ưu Hóa</h2>
+<p>Nói chung, mạng nơ-ron khả vi theo đầu vào. Nếu muốn biết loại đầu vào nào gây ra một hành vi nào đó, ta có thể tối ưu trực tiếp đầu vào để làm hành vi đó mạnh lên.</p>
+<figure class="base-grid" style="min-height: 168px;">
+<figcaption style="grid-column: kicker;">Bắt đầu từ nhiễu ngẫu nhiên, ta tối ưu một ảnh để kích hoạt một neuron cụ thể (layer mixed4a, unit 11).</figcaption>
+<d-figure id="opt-progress" style="grid-column: text;"></d-figure>
+</figure>
+<p>Ý tưởng rất đơn giản, nhưng thực hành có nhiều bẫy. Phần sau sẽ đi qua các bẫy đó và những cách phổ biến để xử lý chúng.</p>
+<h3 id="optimization-objectives">Mục Tiêu Tối Ưu</h3>
+<p>Ta muốn ví dụ cho điều gì? Đây là câu hỏi cốt lõi, dù ta tìm ví dụ trong dataset hay tạo ví dụ bằng tối ưu hóa ảnh.</p>
+<figure class="base-grid" id="optimization-objectives">
+<style>
+    #optimization-objectives .objectives {
+      grid-column: text;
+      grid-template-columns: repeat(1, 1fr);
+    }
+
+    #optimization-objectives .objective {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr) 1.1fr;
+    }
+
+    #optimization-objectives .objectives figcaption {
+      padding: 4px 8px;
+      word-wrap: break-word;
+      word-break: break-word;
+    }
+
+    #optimization-objectives .objective .objective-icon {
+      padding: 8px;
+    }
+
+    @media (min-width: 512px) {
+      #optimization-objectives .objectives {
+        grid-template-columns: repeat(5, 1fr);
+        grid-column-gap: 16px;
+      }
+
+      #optimization-objectives .objective {
+        display: flex;
+        flex-flow: column;
+      }
+
+      #optimization-objectives .objectives figcaption {
+        padding: 0;
+        padding-top: 4px;
+        word-wrap: break-word;
+        word-break: break-word;
+      }
+    }
+  </style>
+<figcaption style="grid-column: kicker;">
+<p>Các mục tiêu tối ưu khác nhau cho thấy những phần khác nhau của mạng đang tìm kiếm điều gì.</p>
+<br/>
+<p>n là chỉ số layer; x,y là vị trí không gian; z là chỉ số kênh; k là chỉ số lớp.</p>
+</figcaption>
+<div class="objectives grid">
+<div class="objective">
+<div class="objective-icon">
+<svg viewbox="0 0 144 144" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd" id="Page-1-Copy" transform="translate(27)"><path d="M40 0l50 28.8V144l-50-28.8z" fill="#888" id="Rectangle-Copy-3" opacity=".2"></path><path d="M20 0l50 28.8V144l-50-28.8z" fill="#888" id="Rectangle-Copy-2" opacity=".4"></path><path d="M0 0l50 28.8V144L0 115.2z" fill="#AAA" id="Rectangle-Copy"></path><path d="M25 83.52l9 4.954v19.814l-9-4.954z" fill="#F5A623" id="Rectangle-Copy-4"></path></g></svg>
+</div>
+<img class="objective-opt" src="images/objectives/neuron.png"/>
+<figcaption><strong>Neuron</strong><br/><code>layer<sub>n</sub>[x,y,z]</code></figcaption>
+</div>
+<div class="objective">
+<div class="objective-icon">
+<svg viewbox="0 0 144 144" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd" id="Page-1-Copy" transform="translate(27)"><path d="M40 0l50 28.8V144l-50-28.8z" fill="#888" id="Rectangle-Copy-3" opacity=".2"></path><path d="M20 0l50 28.8V144l-50-28.8z" fill="#F5A623" id="Rectangle-Copy-2"></path><path d="M0 0l50 28.8V144L0 115.2z" fill="#AAA" id="Rectangle-Copy"></path></g></svg>
+</div>
+<img class="objective-opt" src="images/objectives/channel.png"/>
+<figcaption><strong>Channel</strong><br/><code>layer<sub>n</sub>[:,:,z]</code></figcaption>
+</div>
+<div class="objective">
+<div class="objective-icon">
+<svg viewbox="0 0 144 144" xmlns="http://www.w3.org/2000/svg"><g fill="#F5A623" fill-rule="evenodd" id="Page-1-Copy" transform="translate(27)"><path d="M40 0l50 28.8V144l-50-28.8z" id="Rectangle-Copy-3" opacity=".2"></path><path d="M20 0l50 28.8V144l-50-28.8z" id="Rectangle-Copy-2" opacity=".4"></path><path d="M0 0l50 28.8V144L0 115.2z" id="Rectangle-Copy"></path></g></svg>
+</div>
+<img class="objective-opt" src="images/objectives/layer.png"/>
+<figcaption><strong>Layer</strong>/DeepDream<br/><code>layer<sub>n</sub>[:,:,:]<sup>2</sup></code></figcaption>
+</div>
+<div class="objective">
+<div class="objective-icon">
+<svg viewbox="0 0 144 144" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd" id="Page-1-Copy"><g id="objectives_logits_pre" transform="translate(9 9)"><circle cx="115" cy="29" fill="#FFF" id="Oval-Copy-17" r="11" stroke="#D7D7D7" transform="matrix(-1 0 0 1 230 0)"></circle><circle cx="115" cy="64" fill="#FFF" id="Oval-Copy-18" r="11" stroke="#D7D7D7" transform="matrix(-1 0 0 1 230 0)"></circle><circle cx="115" cy="99" fill="#FFF" id="Oval-Copy-19" r="11" stroke="#D7D7D7" transform="matrix(-1 0 0 1 230 0)"></circle><path d="M61.636 97.5l-50.272-86" id="Line-3-Copy-15" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 97.5l-50.272-53" id="Line-3-Copy-16" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 97.5l-50.272-18" id="Line-3-Copy-17" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 97.5l-50.272 17" id="Line-3-Copy-18" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><g id="Group-2-Copy" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square" transform="matrix(1 0 0 -1 11 115)"><path d="M50.636 86.5L.364.5" id="Line-3-Copy-8"></path><path d="M50.636 86.5L.364 33.5" id="Line-3-Copy-7"></path><path d="M50.636 86.5L.364 68.5" id="Line-3-Copy-3"></path><path d="M50.636 86.5l-50.272 17" id="Line-3-Copy-6"></path></g><path d="M61.636 64.5l-50.272-53" id="Line-3-Copy-19" stroke="#9B9B9B" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 64.5l-50.272-18" id="Line-3-Copy-20" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 64.5l-50.272 17" id="Line-3-Copy-21" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M60.638 64.5l-49.276 53" id="Line-3-Copy-22" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><circle cx="11" cy="11" fill="#FFF" id="Oval-Copy-5" r="11" stroke="#D7D7D7"></circle><circle cx="59" cy="29" fill="#D8D8D8" id="Oval-Copy-20" r="11"></circle><circle cx="11" cy="46" fill="#FFF" id="Oval-Copy-6" r="11" stroke="#D7D7D7"></circle><circle cx="59" cy="64" fill="#F5A623" id="Oval-Copy-21" r="11"></circle><circle cx="11" cy="81" fill="#FFF" id="Oval-Copy-7" r="11" stroke="#D7D7D7"></circle><circle cx="59" cy="99" fill="#D8D8D8" id="Oval-Copy-22" r="11"></circle><circle cx="11" cy="116" fill="#FFF" id="Oval-Copy-8" r="11" stroke="#D7D7D7"></circle><path d="M74.958 29.5h-5.874" id="Line-3-Copy-23" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M102.958 29.5h-5.874" id="Line-3-Copy-24" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M74.958 64.5h-5.874" id="Line-3-Copy-25" opacity=".4" stroke="#9B9B9B" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M102.958 64.5h-5.874" id="Line-3-Copy-26" opacity=".4" stroke="#9B9B9B" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M74.958 99.5h-5.874" id="Line-3-Copy-27" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M102.958 99.5h-5.874" id="Line-3-Copy-28" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><rect height="103" id="Rectangle-3-Copy" opacity=".4" rx="3" stroke="#9B9B9B" width="21" x="76.5" y="13.5"></rect><text fill="#979797" font-family="SFProText-Light, SF Pro Text" font-size="14" font-weight="300" id="softmax-copy" opacity=".673" transform="rotate(-90 86 64.5)"><tspan x="59.818" y="69.5">softmax</tspan></text></g></g></svg>
+</div>
+<img class="objective-opt" src="images/objectives/logits.png"/>
+<figcaption><strong>Class Logits</strong><br/><code>pre_softmax[k]</code></figcaption>
+</div>
+<div class="objective">
+<div class="objective-icon">
+<svg viewbox="0 0 144 144" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd" id="Page-1-Copy"><g id="objectives_logits_post" transform="translate(9 9)"><circle cx="115" cy="29" fill="#D8D8D8" id="Oval-Copy-14" r="11" transform="matrix(-1 0 0 1 230 0)"></circle><circle cx="115" cy="64" fill="#F5A623" id="Oval-Copy-15" r="11" transform="matrix(-1 0 0 1 230 0)"></circle><circle cx="115" cy="99" fill="#D8D8D8" id="Oval-Copy-16" r="11" transform="matrix(-1 0 0 1 230 0)"></circle><path d="M61.636 97.5l-50.272-86" id="Line-3" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 97.5l-50.272-53" id="Line-3-Copy" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 97.5l-50.272-18" id="Line-3-Copy-2" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 97.5l-50.272 17" id="Line-3-Copy-4" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><g id="Group-2" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square" transform="matrix(1 0 0 -1 11 115)"><path d="M50.636 86.5L.364.5" id="Line-3-Copy-8"></path><path d="M50.636 86.5L.364 33.5" id="Line-3-Copy-7"></path><path d="M50.636 86.5L.364 68.5" id="Line-3-Copy-3"></path><path d="M50.636 86.5l-50.272 17" id="Line-3-Copy-6"></path></g><path d="M61.636 64.5l-50.272-53" id="Line-3-Copy" stroke="#9B9B9B" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 64.5l-50.272-18" id="Line-3-Copy-2" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M61.636 64.5l-50.272 17" id="Line-3-Copy-4" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M60.638 64.5l-49.276 53" id="Line-3-Copy-5" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><circle cx="11" cy="11" fill="#FFF" id="Oval-Copy" r="11" stroke="#D7D7D7"></circle><circle cx="59" cy="29" fill="#FFF" id="Oval-Copy-9" r="11" stroke="#D7D7D7"></circle><circle cx="11" cy="46" fill="#FFF" id="Oval-Copy-2" r="11" stroke="#D7D7D7"></circle><circle cx="59" cy="64" fill="#FFF" id="Oval-Copy-10" r="11" stroke="#D7D7D7"></circle><circle cx="11" cy="81" fill="#FFF" id="Oval-Copy-3" r="11" stroke="#D7D7D7"></circle><circle cx="59" cy="99" fill="#FFF" id="Oval-Copy-11" r="11" stroke="#D7D7D7"></circle><circle cx="11" cy="116" fill="#FFF" id="Oval-Copy-4" r="11" stroke="#D7D7D7"></circle><path d="M74.958 29.5h-5.874" id="Line-3-Copy-9" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M102.958 29.5h-5.874" id="Line-3-Copy-12" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M74.958 64.5h-5.874" id="Line-3-Copy-10" stroke="#9B9B9B" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M102.958 64.5h-5.874" id="Line-3-Copy-13" stroke="#9B9B9B" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M74.958 99.5h-5.874" id="Line-3-Copy-11" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><path d="M102.958 99.5h-5.874" id="Line-3-Copy-14" opacity=".428" stroke="#979797" stroke-dasharray="1,2" stroke-linecap="square"></path><rect height="103" id="Rectangle-3" rx="3" stroke="#9B9B9B" width="21" x="76.5" y="13.5"></rect><text fill="#979797" font-family="SFProText-Regular, SF Pro Text" font-size="14" id="softmax" transform="rotate(-90 87 65.5)"><tspan x="60.494" y="70.5">softmax</tspan></text></g></g></svg>
+</div>
+<img class="objective-opt" src="images/objectives/logits_post.png"/>
+<figcaption><strong>Class Probability</strong><br/><code>softmax[k]</code></figcaption>
+</div>
+</div>
+</figure>
+<p>Nếu muốn hiểu từng đặc trưng riêng lẻ, ta có thể tìm các ví dụ làm đặc trưng đó có giá trị cao: một neuron tại vị trí cụ thể, hoặc cả một channel.</p>
+<p>Nếu muốn hiểu toàn bộ một layer, ta có thể dùng mục tiêu kiểu DeepDream, tìm những ảnh mà layer đó thấy “thú vị”.</p>
+<!-- <p>
+  And if we want to create examples of output classes from a classifier, we have two options -- optimizing <em>class logits</em> before the softmax or optimizing <em>class probabilities</em> after the softmax.
+  One can see the logits as the evidence for each class, and the probabilities as the likelihood of each class given the evidence.
+  Unfortunately, the easiest way to increase the probability softmax gives to a class is often to make the alternatives unlikely rather than to make the class of interest likely <d-cite key="simonyan2013deep"></d-cite>.
+  This can be fixed by very strong regularization with generative models, in which case the probabilities can be a very principled thing to optimize.
+  From our experience, optimizing pre-softmax logits produces images of better visual quality.<d-footnote>
+    While the standard explanation is that maximizing probability doesn't work very well because you can just push down evidence for other classes, an alternate hypothesis is that it's just harder to optimize through the softmax function. We understand this has sometimes been an issue in adversarial examples, and the solution is to optimize the LogSumExp of the logits instead. This is equivalent to optimizing softmax but generally more tractable. Our experience was that the LogSumExp trick doesn't seem better than dealing with the raw probabilities.
+  </d-footnote>
+</p> -->
+<p>Với lớp đầu ra của một bộ phân loại, ta có hai lựa chọn: tối ưu logit trước softmax hoặc tối ưu xác suất sau softmax.</p>
+<p>Những mục tiêu này mới chỉ là phần nổi. Có rất nhiều mục tiêu khác có thể thử, đặc biệt là các mục tiêu trong style transfer.</p>
+<h3 id="why-optimization">Vì Sao Trực Quan Hóa Bằng Tối Ưu?</h3>
+<p>Tối ưu hóa cho ta một đầu vào ví dụ gây ra hành vi mong muốn. Nhưng vì sao phải làm vậy? Tại sao không chỉ tìm ví dụ trong dataset?</p>
+<p>Cách tối ưu hóa có thể giúp hiểu mô hình thật sự đang tìm gì, vì nó tách những yếu tố gây ra hành vi khỏi các yếu tố chỉ tình cờ đi kèm trong dữ liệu.</p>
+<figure style="grid-column: screen;">
+<d-figure class="base-grid" id="example-optimization-comparison"></d-figure>
+</figure>
+<p>Tối ưu hóa cũng rất linh hoạt. Ta có thể hỏi một ví dụ sẽ thay đổi ra sao nếu đồng thời kích hoạt nhiều neuron, hoặc nếu đi theo một hướng bất kỳ trong không gian kích hoạt.</p>
+<p>Ngược lại, trực quan hóa bằng tối ưu hóa cũng có thách thức lớn: cần tạo kết quả đa dạng và tránh những ảnh tối ưu hóa “lừa” mạng bằng nhiễu.</p>
+<!-- =================================================== -->
+<hr/>
+<h2 id="diversity">Tính Đa Dạng</h2>
+<!-- TODO: improve las sentence -->
+<p>Các ví dụ của ta có cho thấy toàn cảnh không? Khi tạo ví dụ bằng tối ưu hóa, đây là điều cần đặc biệt cẩn thận.</p>
+<p>Ví dụ từ dataset có lợi thế lớn: chúng có thể đa dạng tự nhiên. Ta không chỉ thấy những ảnh kích hoạt mạnh nhất, mà còn thấy bối cảnh và biến thể thực.</p>
+<!-- <figure class="l-page-outset"><img src="images/vis_ActivationSpectrum.svg" style="min-height: 150px;"></img></figure> -->
+<figure class="shaded-figure" style="grid-column: screen;">
+<d-figure class="base-grid" id="optimization-and-examples"></d-figure>
+<div class="base-grid" style="margin-top: 4px;">
+<div id="colab-negative" style="grid-column: text / text;"></div>
+</div>
+</figure>
+<!-- <figure class="l-page-outset row" id="tmptest">
+  <img class="column" src="https://cnsviewer2.corp.google.com/cns/in-d/home/ludwigschubert/visualize_channels/diagrams/mixed4a-00492/0-min.jpg">
+  <img class="column" src="https://cnsviewer2.corp.google.com/cns/in-d/home/ludwigschubert/visualize_channels/diagrams/mixed4a-00492/1-some_negative.jpg">
+  <img class="column" src="https://cnsviewer2.corp.google.com/cns/in-d/home/ludwigschubert/visualize_channels/diagrams/mixed4a-00492/2-zero.jpg">
+  <img class="column" src="https://cnsviewer2.corp.google.com/cns/in-d/home/ludwigschubert/visualize_channels/diagrams/mixed4a-00492/3-some_positive.jpg">
+  <img class="column" src="https://cnsviewer2.corp.google.com/cns/in-d/home/ludwigschubert/visualize_channels/diagrams/mixed4a-00492/4-max.jpg">
+</figure> -->
+<p>Tối ưu hóa thường chỉ cho một ví dụ cực dương, và nếu cố tình, một ví dụ cực âm. Câu hỏi là liệu tối ưu hóa có thể cho nhiều ví dụ khác nhau hay không.</p>
+<h3 id="diversity-with-optimization">Tạo Đa Dạng Bằng Tối Ưu Hóa</h3>
+<p>Một đặc trưng trong mạng có thể phản hồi với rất nhiều đầu vào. Ở mức lớp, bộ phân loại chó nên nhận cả chó nhỏ lẫn chó lớn, nhiều giống và nhiều tư thế.</p>
+<p>Một hướng khác là tìm các ví dụ đa dạng trong dataset rồi dùng chúng làm điểm khởi đầu cho tối ưu hóa.</p>
+<p>Chúng tôi thấy có một cách rất đơn giản để tạo đa dạng: thêm một hạng đa dạng vào mục tiêu. Trong bài này, cách làm dựa trên trực giác từ style transfer.</p>
+<p>Ở các neuron tầng thấp, hạng đa dạng có thể hé lộ nhiều mặt khác nhau của một đặc trưng.</p>
+<figure class="grid l-page" style="grid-template-columns: repeat(6, 1fr)">
+<div style="">
+<img src="images/diversity/mixed4a_97_optimized.png" style="max-width: 147px;">
+<figcaption>Tối ưu hóa đơn giản</figcaption>
+</img></div>
+<div style="grid-column-end: span 4">
+<img src="images/diversity/mixed4a_97_diversity.png">
+<figcaption>
+      Optimization with diversity reveals four different, curvy facets. <i>Layer mixed4a, Unit 97</i>
+<br/>
+<div id="colab-diversity"></div>
+</figcaption>
+</img></div>
+<div style="">
+<img src="images/diversity/mixed4a_97_examples.jpg" style="max-width: 147px;">
+<figcaption>Ví dụ từ dataset</figcaption>
+</img></div>
+</figure>
+<p>Các trực quan hóa đa dạng giúp ta khoanh vùng chính xác hơn điều gì kích hoạt neuron, rồi đối chiếu dự đoán đó với ví dụ thật trong dataset.</p>
+<p>Ví dụ, hãy xem một kết quả tối ưu hóa đơn giản.</p>
+<p>Tối ưu hóa đơn giản. Nếu nhìn riêng lẻ, ta có thể đoán neuron này kích hoạt bởi phần trên đầu chó; nhưng các ví dụ đa dạng và dataset cho thấy câu chuyện tinh tế hơn.</p>
+<figure class="base-grid">
+<div style="grid-column: text;">
+<img src="images/diversity/mixed4a_143_diversity.png">
+<figcaption>
+      Optimization with diversity. <i>Layer mixed4a, Unit 143</i>
+</figcaption>
+</img></div>
+<div style="grid-column: gutter;">
+<img src="images/diversity/mixed4a_143_examples.jpg" style="max-width: 147px;"/>
+<figcaption>Ví dụ từ dataset</figcaption>
+</div>
+</figure>
+<p>Ở neuron tầng cao, đa dạng còn rõ hơn: cùng một neuron có thể phản hồi với nhiều loại đối tượng khác nhau.</p>
+<figure class="grid l-page" style="grid-template-columns: repeat(6, 1fr)">
+<div style="">
+<img src="images/diversity/mixed5a_9_optimized.png" style="max-width: 147px;"/>
+<figcaption>Tối ưu hóa đơn giản</figcaption>
+</div>
+<div style="grid-column-end: span 4">
+<img src="images/diversity/mixed5a_9_diversity.png"/>
+<figcaption>Tối ưu hóa với đa dạng hé lộ nhiều loại bóng khác nhau. <i>Layer mixed5a, Unit 9</i></figcaption>
+</div>
+<div style="">
+<img src="images/diversity/mixed5a_9_examples.jpg" style="max-width: 147px;"/>
+<figcaption>Ví dụ từ dataset</figcaption>
+</div>
+</figure>
+<p>Cách đơn giản này có vài hạn chế. Áp lực làm các ví dụ khác nhau có thể tạo ra nhiễu không liên quan, và không bảo đảm ta tìm được mọi khía cạnh quan trọng.</p>
+<p>Tính đa dạng cũng chạm tới vấn đề sâu hơn: có những neuron biểu diễn các hỗn hợp ý tưởng kỳ lạ, không tương ứng với một khái niệm con người rõ ràng.</p>
+<figure class="grid l-page" style="grid-template-columns: repeat(6, 1fr)">
+<div style="">
+<img src="images/diversity/mixed4e_55_optimized.png" style="max-width: 147px;"/>
+<figcaption>Tối ưu hóa đơn giản</figcaption>
+</div>
+<div style="grid-column-end: span 4">
+<img src="images/diversity/mixed4e_55_diversity.png"/>
+<figcaption>Tối ưu hóa với đa dạng cho thấy mèo, cáo, và cả xe hơi. <i>Layer mixed4e, Unit 55</i></figcaption>
+</div>
+<div style="">
+<img src="images/diversity/mixed4e_55_examples.jpg" style="max-width: 147px;"/>
+<figcaption>Ví dụ từ dataset</figcaption>
+</div>
+</figure>
+<p>Những ví dụ như vậy gợi ý rằng neuron riêng lẻ không nhất thiết là đơn vị ngữ nghĩa đúng để hiểu mạng nơ-ron.</p>
+<!-- =================================================== -->
+<hr/>
+<h2 id="interaction">Tương Tác Giữa Các Neuron</h2>
+<p>Nếu neuron không phải đơn vị đúng, ta nên nhìn gì? Trong thực tế, tổ hợp neuron cùng biểu diễn ảnh. Một cách hữu ích là xem mọi hướng trong không gian kích hoạt như một đặc trưng tiềm năng.</p>
+<p>Cách nhìn này thống nhất “neuron” và “tổ hợp neuron” thành “vector trong không gian kích hoạt”. Nó cho phép ta hỏi liệu các trục cơ sở có đặc biệt hơn các hướng khác hay không.</p>
+<p>Szegedy và cộng sự nhận thấy các hướng ngẫu nhiên có vẻ cũng có nghĩa như hướng của neuron riêng lẻ. Các nghiên cứu sau cho thấy câu chuyện còn phụ thuộc vào layer và mô hình.</p>
+<figure class="base-grid">
+<figcaption style="grid-column: kicker;">
+<p>Ví dụ dataset và ví dụ tối ưu hóa cho các hướng ngẫu nhiên trong không gian kích hoạt. Các hướng ở đây được chọn thủ công vì dễ diễn giải.</p>
+<div id="colab-random"></div>
+</figcaption>
+<d-figure id="random-optimization-and-examples" style="grid-column: text-start / page-end;"></d-figure>
+</figure>
+<p>Ta cũng có thể tạo hướng thú vị bằng phép toán trên neuron. Ví dụ, cộng một neuron “đen trắng” với một neuron “khảm” có thể cho ra hướng biểu diễn khái niệm kết hợp.</p>
+<figure class="base-grid shaded-figure">
+<figcaption style="grid-column: kicker;">
+<p>Tối ưu hóa đồng thời hai neuron giúp ta thấy chúng tương tác như thế nào.</p>
+<div id="colab-combine"></div>
+</figcaption>
+<d-figure id="linear-combinations" style="grid-column: text-start / screen-end; overflow: visible; contain: unset;"></d-figure>
+</figure>
+<p>Những ví dụ này cho thấy neuron cùng nhau biểu diễn hình ảnh. Ta cũng có thể nội suy giữa các neuron để quan sát quá trình chuyển đổi mượt giữa các đặc trưng.</p>
+<figure class="base-grid shaded-figure">
+<figcaption style="grid-column: kicker;">
+<div id="colab-interpolation"></div>
+</figcaption>
+<d-figure id="interpolation" style="grid-column: text-start / page-end;"></d-figure>
+</figure>
+<p>Đây mới chỉ là điểm khởi đầu. Ta vẫn biết rất ít về cách chọn các hướng có nghĩa, hay liệu có một hệ tọa độ tốt hơn cho không gian kích hoạt hay không.</p>
+<!-- =================================================== -->
+<hr/>
+<h2 id="enemy-of-feature-vis">Kẻ Thù Của Trực Quan Hóa Đặc Trưng</h2>
+<p>Nếu muốn trực quan hóa đặc trưng, trực giác đầu tiên là tối ưu ảnh để neuron phát mạnh. Không may, làm vậy trực tiếp thường không hiệu quả.</p>
+<figure class="shaded-figure base-grid">
+<figcaption style="grid-column: kicker;">
+<p>Ngay cả khi chỉnh learning rate cẩn thận, kết quả vẫn có nhiễu.</p>
+<p>Các kết quả tối ưu hóa được phóng to để thấy rõ chi tiết và artifact.</p>
+<br/>
+<div id="colab-regularization-naive"></div>
+</figcaption>
+<d-figure id="optimize-naive" style="grid-column: text;"></d-figure>
+</figure>
+<p>Những mẫu này giống như ảnh đang “gian lận”, tìm cách kích hoạt neuron bằng cấu trúc không xuất hiện trong ảnh thật.</p>
+<p>Chúng ta chưa hiểu hoàn toàn vì sao các mẫu tần số cao này hình thành, nhưng convolution có stride và pooling đóng vai trò quan trọng vì chúng tạo cấu trúc bàn cờ trong gradient.</p>
+<figcaption>Each <b>convolution có stride hoặc pooling</b> creates checkerboard patterns in the gradient magnitudes when we backprop through it. <dt-cite key="odena2016deconvolution"></dt-cite></figcaption>
+<figure style="grid-column: page;">
+<d-figure id="frequency-artifacts"></d-figure>
+</figure>
+<p>Nhiễu tần số cao cho thấy tự do của tối ưu hóa vừa hấp dẫn vừa nguy hiểm. Nếu không ràng buộc, ảnh có thể đi vào những vùng không tự nhiên nhưng vẫn kích hoạt mạng.</p>
+<h3 id="regularization">Phổ Của Chính Quy Hóa</h3>
+<p>Xử lý nhiễu tần số cao là một chủ đề xuyên suốt trong nghiên cứu trực quan hóa đặc trưng.</p>
+<p>Hầu hết các bài đáng chú ý trong lĩnh vực này đều đề xuất một dạng chính quy hóa nào đó. Các kỹ thuật khác nhau đặt ra những ràng buộc khác nhau về ảnh được phép xuất hiện.</p>
+<p>Có thể xem các phương pháp này nằm trên một phổ. Không chính quy hóa thì ảnh dễ trở thành artifact; chính quy hóa quá mạnh thì ảnh giống thật hơn nhưng có thể phản ánh tương quan đánh lừa.</p>
+<style>
+  #feature-vis-history .row {
+  }
+  #feature-vis-history .line {
+    width: 900px;
+  }
+  #feature-vis-history .row .info {
+    display: inline-block;
+    width: 320px;
+    height: 56px;
+    vertical-align: top;
+  }
+  #feature-vis-history .row .info img {
+    width: 56px;
+    height: 56px;
+    border-radius: 5px;
+    background: #EEE;
+  }
+  #feature-vis-history figcaption {
+    line-height: 16px;
+    vertical-align: top;
+  }
+  #feature-vis-history .row .info figcaption {
+    width: 250px;
+    margin-left: 8px;
+    display: inline-block;
+  }
+  #feature-vis-history .row.header-row .info figcaption {
+    margin-left: 0;
+  }
+  #feature-vis-history .header-row .sub-headers {
+    display: inline-block;
+    margin-top: 16px;
+    margin-bottom: 10px;
+    vertical-align: top;
+  }
+  #feature-vis-history .header-row .sub-headers figcaption {
+    width: 100px; /*104px;*/
+    display: inline-block;
+    word-wrap: break-word;
+    word-break: keep-all;
+  }
+
+  #feature-vis-history .row .spacer {
+    display: inline-block;
+    height: 48px;
+    width: 45px;
+  }
+
+  #feature-vis-history .info p {
+    margin-bottom: 4px;
+  }
+
+  #feature-vis-history .info .paper-title {
+    font-weight: bold;
+  }
+
+  #feature-vis-history .info .paper-text {
+
+  }
+
+  @media (max-width: 1100px) {
+    #feature-vis-history .row .spacer {
+      display: inline-block;
+      height: 48px;
+      width: 24px;
+    }
+    #feature-vis-history .line {
+      width: 750px;
+    }
+  }
+
+  #feature-vis-history .row .category-check-container {
+    /*vertical-align: middle;*/
+    display: inline-block;
+    margin: 8px;
+    margin-left: 0px;
+    margin-right: 70px;
+    width: 32px;
+    height: 32px;
+    border-radius: 5px;
+    border: 1px solid #CCC;
+  }
+  #feature-vis-history .row .category-check-container .category-check {
+    margin: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+  }
+  #feature-vis-history .row .category-check-container .set {
+    background: #909092;
+  }
+  #feature-vis-history .line {
+    margin-top: 4px;
+    margin-bottom: 4px;
+    margin-left: 67px;
+    height: 1px;
+    background: #EAEAEA;
+  }
+
+</style>
+<figure id="feature-vis-history" style="grid-column: screen; min-height: 750px; overflow-x: scroll;">
+<div class="wrapper" style="min-width: 950px; width: 950px; padding: 0 1rem; margin: 0 auto;">
+<div class="row header-row" svelte-1206690277=""><div class="info"></div>
+<div class="spacer"></div>
+<div style="display: inline-block;"><div class="info" style="display: block; width: 300px;"><figcaption style="width: 200px; height: 60px;"><b>Chính quy hóa yếu</b>
+      tránh tương quan đánh lừa, nhưng ít gắn với cách dùng thực tế hơn.</figcaption></div>
+<div class="sub-headers" style="display: block;"><figcaption><b>Không chính quy hóa</b></figcaption>
+<figcaption><b><div>Tần số</div><div style="margin-top: 0px;">Phạt</div></b></figcaption>
+<figcaption><b><div>Biến đổi</div><div style="margin-top: 0px;">Bền vững</div></b></figcaption></div></div>
+<div class="spacer"></div>
+<div style="display: inline-block;"><div class="" style="display: block;"><figcaption style="width: 190px; height: 60px;"><b>Chính quy hóa mạnh</b>
+      cho ví dụ thật hơn nhưng có nguy cơ phản ánh tương quan đánh lừa.</figcaption></div>
+<div class="sub-headers" style="display: block;"><figcaption><b><div>Học được</div><div style="margin-top: 0px;">Prior</div></b></figcaption>
+<figcaption><b><div>Dataset</div><div style="margin-top: 0px;">Examples</div></b></figcaption></div></div></div>
+<div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Erhan2009.png"/>
+<figcaption><p class="paper-title">Erhan và cộng sự, 2009</p>
+<p class="paper-text">Giới thiệu ý tưởng cốt lõi; chính quy hóa tối thiểu.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div></div>
+<div class="line" svelte-1206690277=""></div><div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Szegedy2013.png"/>
+<figcaption><p class="paper-title">Szegedy và cộng sự, 2013</p>
+<p class="paper-text">Ví dụ đối kháng; trực quan hóa bằng ví dụ trong dataset.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check set"></div></div></div>
+<div class="line" svelte-1206690277=""></div><div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Mahendran2015.png"/>
+<figcaption><p class="paper-title">Mahendran &amp; Vedaldi, 2015</p>
+<p class="paper-text">Giới thiệu regularizer total variation; tái dựng đầu vào từ biểu diễn.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div></div>
+<div class="line" svelte-1206690277=""></div><div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Nguyen2015.png"/>
+<figcaption><p class="paper-title">Nguyen và cộng sự, 2015</p>
+<p class="paper-text">Khảo sát phản ví dụ; giới thiệu làm mờ ảnh.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div></div>
+<div class="line" svelte-1206690277=""></div><div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Mordvintsev2015.png"/>
+<figcaption><p class="paper-title">Mordvintsev và cộng sự, 2015</p>
+<p class="paper-text">Giới thiệu jitter và đa tỉ lệ; thử prior GMM cho lớp.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check set"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check"></div></div></div>
+<div class="line" svelte-1206690277=""></div><div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Oygard2015.png"/>
+<figcaption><p class="paper-title">Øygard và cộng sự, 2015</p>
+<p class="paper-text">Giới thiệu làm mờ gradient; cũng dùng jitter.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check set"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div></div>
+<div class="line" svelte-1206690277=""></div><div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Tyka2016.png"/>
+<figcaption><p class="paper-title">Tyka và cộng sự, 2016</p>
+<p class="paper-text">Chính quy hóa bằng bilateral filter; cũng dùng jitter.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check set"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div></div>
+<div class="line" svelte-1206690277=""></div><div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Mordvintsev2016.png"/>
+<figcaption><p class="paper-title">Mordvintsev và cộng sự, 2016</p>
+<p class="paper-text">Chuẩn hóa tần số gradient; cũng dùng jitter.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check set"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div></div>
+<div class="line" svelte-1206690277=""></div><div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Nguyen2016a.png"/>
+<figcaption><p class="paper-title">Nguyen và cộng sự, 2016</p>
+<p class="paper-text">Tham số hóa ảnh bằng bộ sinh GAN.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check"></div></div></div>
+<div class="line" svelte-1206690277=""></div><div class="row" svelte-1206690277=""><div class="info"><img src="images/prior_vis_icons/Nguyen2016b.png"/>
+<figcaption><p class="paper-title">Nguyen và cộng sự, 2016</p>
+<p class="paper-text">Dùng prior autoencoder khử nhiễu để tạo mô hình sinh.</p></figcaption></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div><div class="category-check-container"><div class="category-check"></div></div>
+<div class="spacer"></div>
+<div class="category-check-container"><div class="category-check set"></div></div><div class="category-check-container"><div class="category-check"></div></div></div>
+<div class="line" svelte-1206690277=""></div><!-- -->
+</div>
+</figure>
+<!-- <d-figure id="feature-vis-history"></d-figure> -->
+<h3 id="regularization-families">Ba Họ Chính Quy Hóa</h3>
+<p>Hãy xem kỹ hơn ba nhóm chính quy hóa trung gian.</p>
+<p>Phạt tần số nhắm trực tiếp vào nhiễu tần số cao. Nó có thể phạt chênh lệch giữa pixel lân cận hoặc làm giảm các thành phần tần số cao.</p>
+<p>Một số công trình dùng kỹ thuật tương tự để giảm tần số cao trong gradient trước khi chúng tích lũy vào ảnh.</p>
+<figure class="shaded-figure base-grid">
+<figcaption style="grid-column: kicker;">
+<p>Phạt tần số nhắm trực tiếp vào nhiễu tần số cao.</p>
+<div id="colab-regularization-freq"></div>
+</figcaption>
+<d-figure id="regularizer-playground-freq" style="grid-column: text;"></d-figure>
+</figure>
+<!--
+  - none
+  - Total variance
+  - Blur
+-->
+<p>Độ bền với biến đổi tìm các ví dụ vẫn kích hoạt mục tiêu mạnh ngay cả khi ảnh bị dịch, xoay, phóng to hoặc biến đổi nhẹ.</p>
+<!--<figure id="optimize-jitter" class="l-page-outset"></figure>-->
+<figure class="shaded-figure base-grid">
+<figcaption style="grid-column: kicker;">
+<p>Biến đổi ngẫu nhiên ảnh trước bước tối ưu giúp triệt nhiễu.</p>
+<div id="colab-regularization-transform"></div>
+</figcaption>
+<d-figure id="regularizer-playground-robust" style="grid-column: text;"></d-figure>
+</figure>
+<!--TODO(colah): Make a diagram of unconstraint opt vs paramaterized opt vs prior? Discuss using an inverse model?-->
+<!-- technically most challenging -->
+<p>Prior học được: các regularizer trước chỉ là heuristic đơn giản. Bước tự nhiên tiếp theo là học mô hình của dữ liệu thật và buộc ảnh tối ưu nằm gần phân phối đó.</p>
+<p>Một cách là học bộ sinh ánh xạ từ không gian tiềm ẩn sang ảnh dữ liệu, như GAN hoặc VAE, rồi tối ưu trong không gian tiềm ẩn. Cách khác là dùng prior autoencoder.</p>
+<!-- =================================================== -->
+<hr/>
+<h2 id="preconditioning">Tiền Điều Kiện Và Tham Số Hóa</h2>
+<br/>
+<p>Ở phần trước, một số phương pháp giảm tần số cao trong gradient thay vì trong ảnh. Điều này không hẳn là chính quy hóa; nó thay đổi hình học của tối ưu hóa.</p>
+<p>Biến đổi gradient như vậy là một công cụ mạnh, trong tối ưu hóa gọi là tiền điều kiện. Nó tương đương chọn một thước đo khác cho hướng xuống dốc nhất.</p>
+<p>Làm sao chọn tiền điều kiện tốt? Một phỏng đoán hợp lý là làm dữ liệu bớt tương quan và được làm trắng. Với ảnh, điều này liên quan đến cấu trúc màu và tần số không gian.</p>
+<p>Hãy xem các thước đo khoảng cách khác nhau thay đổi hướng xuống dốc nhất như thế nào.</p>
+<figure class="shaded-figure base-grid">
+<figcaption style="grid-column: kicker">
+    Three directions of steepest descent under different notions of distance
+  </figcaption>
+<d-figure id="steepest-descent" style="grid-column: text-start / screen-end;"></d-figure>
+</figure>
+<p>Tất cả các hướng này đều là hướng giảm hợp lệ cho cùng mục tiêu, nhưng khác nhau rất mạnh. Tối ưu trong không gian đã khử tương quan làm giảm nhiều artifact.</p>
+<p>Dùng hướng descent đã khử tương quan tạo ra trực quan hóa khá khác. So sánh hoàn toàn công bằng rất khó vì hyperparameter, nhưng chất lượng thường tốt hơn.</p>
+<figure class="shaded-figure base-grid">
+<figcaption style="grid-column: kicker;">
+<p>Kết hợp tiền điều kiện với độ bền biến đổi còn cải thiện chất lượng hơn nữa.</p>
+<div id="colab-regularization-preconditioner"></div>
+</figcaption>
+<d-figure id="opt-explore2" style="grid-column: text;"></d-figure>
+</figure>
+<p>Trừ khi nói khác, các ảnh trong bài được tối ưu trong không gian đã khử tương quan cùng một bộ kỹ thuật độ bền biến đổi.</p>
+<p>Tiền điều kiện chỉ tăng tốc đường đi đến cùng một nghiệm, hay nó cũng chính quy hóa bằng cách thay đổi nghiệm cuối? Câu trả lời thực tế là nó làm cả hai.</p>
+<!-- =================================================== -->
+<hr/>
+<h2 id="conclusion">Kết Luận</h2>
+<p class="">Trực quan hóa đặc trưng đã tiến rất xa trong vài năm gần đây. Cộng đồng đã có những phương pháp có nguyên tắc để tạo hình ảnh thuyết phục và đã hiểu rõ hơn các dạng artifact.</p>
+<p class="">Trong nỗ lực làm mạng nơ-ron dễ diễn giải, trực quan hóa đặc trưng là một trong những hướng hứa hẹn và phát triển nhất. Tự nó không giải quyết mọi thứ, nhưng là công cụ nền tảng.</p>
+<p>Vẫn còn nhiều việc quan trọng: hiểu tương tác giữa neuron, tìm đơn vị ngữ nghĩa phù hợp hơn, và làm rõ mức độ mà các hình ảnh tối ưu phản ánh hành vi thật của mạng.</p>
+<!--
+<p>
+  In the meantime, curious readers are invited to explore
+  <a href="appendix/">visualizations of all GoogLeNet channels</a>,
+  and our <a href="https://github.com/tensorflow/lucid">open-source implementation, lucid</a>.
+  Readers may also wish to look at our follow-up paper, <a href="https://distill.pub/2018/building-blocks/">The Building Blocks of Interpretability</a>, which explores how feature visualization can be combined with other techniques to interrogate the behavior of neural networks.
+</p>
+-->
+
+<script>
+(function localizeGeneratedDistillLabels() {
+  var labels = {
+    'AUTHORS': 'TÁC GIẢ', 'Authors': 'TÁC GIẢ',
+    'AFFILIATIONS': 'ĐƠN VỊ', 'Affiliations': 'ĐƠN VỊ',
+    'PUBLISHED': 'XUẤT BẢN', 'Published': 'XUẤT BẢN',
+    'Not published yet.': 'Chưa xuất bản.',
+    'DOI': 'DOI', 'No DOI yet.': 'Chưa có DOI.'
+  };
+  function apply() {
+    document.querySelectorAll('d-byline h3').forEach(function(label) {
+      var value = label.textContent.trim();
+      if (labels[value]) label.textContent = labels[value];
+    });
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var value = node.nodeValue.trim();
+      if (labels[value]) node.nodeValue = node.nodeValue.replace(value, labels[value]);
+    }
+  }
+  document.addEventListener('DOMContentLoaded', apply);
+  window.addEventListener('load', apply);
+  setTimeout(apply, 500);
+  setTimeout(apply, 1500);
+})();
+</script>
+</d-article>
+<d-appendix>
+<h3 id="additional-resources">Tài Nguyên Bổ Sung</h3>
+<p>
+<a href="appendix/"><b>Phụ lục:</b> Trực quan hóa GoogLeNet</a><br/>
+    Trực quan hóa mọi channel trong GoogLeNet
+  </p>
+<p>
+<a href="https://github.com/tensorflow/lucid"><b>Mã nguồn:</b> tensorflow/lucid</a><br/>
+    Hiện thực mã nguồn mở cho các kỹ thuật trong bài
+  </p>
+<p>
+<a href="https://distill.pub/2018/building-blocks/"><b>Bài tiếp theo:</b> The Building Blocks of Interpretability</a><br/>
+    Khảo sát cách kết hợp trực quan hóa đặc trưng với các kỹ thuật khác.
+  </p>
+<h3 id="acknowledgements">Lời Cảm Ơn</h3>
+<p>
+    We are extremely grateful to Shan Carter and Ian Goodfellow.
+    Shan gave thoughtful feedback, especially on the design of the article.
+    Ian generously stepped in to handle the review process of this article -- we would not have been able to publish it without him.
+  </p>
+<p>
+    Chúng tôi cũng biết ơn các nhận xét, ý tưởng và sự hỗ trợ của
+    Arvind Satyanarayan, Ian Johnson,
+    Greg Corrado, Blaise Aguera y Arcas,
+    Katherine Ye, Michael Nielsen, Emma Pierson, Dario Amodei,
+    Mike Tyka,
+    Andrea Vedaldi, Ruth Fong, Jason Freidenfelds,
+    Geoffrey Hinton,
+    Timon Ruban,
+    Been Kim, Martin Wattenberg, và Fernanda Viegas.
+  </p>
+<p>
+    Công trình này được hỗ trợ bởi nhiều công cụ mã nguồn mở, và chúng tôi rất biết ơn điều đó.
+    Đặc biệt, mọi thí nghiệm đều dựa trên Tensorflow<d-cite key="abadi2016tensorflow"></d-cite>.
+  </p>
+<h3 id="author-contributions">Đóng Góp Của Tác Giả</h3>
+<p>
+<strong>Đóng góp về viết, diễn giải và biểu đồ.</strong> Chris phác thảo phần lớn nội dung bài viết và tạo phiên bản đầu của hầu hết biểu đồ tương tác. Ludwig tạo các biểu đồ cộng neuron, ví dụ dataset và nội suy, đồng thời tinh chỉnh các biểu đồ khác. Ludwig cũng tạo phụ lục trực quan hóa toàn bộ GoogLeNet.
+  </p>
+<p>
+<strong>Đóng góp nghiên cứu.</strong> Đóng góp kỹ thuật lớn nhất có lẽ là phần tiền điều kiện. Trong công trình trước, Alex phát hiện rằng chuẩn hóa tần số gradient có tác động rất mạnh đến trực quan hóa neuron. Chris diễn giải lại điều này như gradient descent thích nghi trong một cơ sở khác. Cùng nhau, họ thử nhiều cách tham số hóa ảnh. Tương tự, Alex ban đầu giới thiệu hạng đa dạng, còn Chris tinh chỉnh cách dùng nó. Chris thực hiện phần khảo sát nội suy giữa các neuron.
+  </p>
+<p>
+<strong>Đóng góp hạ tầng.</strong> Mọi thí nghiệm dựa trên mã do Alex viết, một phần đã được <a href="https://github.com/tensorflow/tensorflow/blob/master/tensorflow/examples/tutorials/deepdream/deepdream.ipynb">công bố trước đó</a>. Alex, Chris và Ludwig đều đóng góp đáng kể để tinh chỉnh thành thư viện hiện tại, <a href="https://github.com/tensorflow/lucid">Lucid</a>. Alex và Chris giới thiệu những abstraction đặc biệt quan trọng.
+  </p>
+<h3 id="discussion-review">Thảo Luận Và Phản Biện</h3>
+<p>
+<a href="https://github.com/distillpub/post--feature-visualization/issues/1">Review 1 - Anonymous</a><br/>
+<a href="https://github.com/distillpub/post--feature-visualization/issues/4">Review 2 - Anonymous</a><br/>
+<a href="https://github.com/distillpub/post--feature-visualization/issues/6">Review 3 - Anonymous</a><br/>
+</p>
+<d-footnote-list></d-footnote-list>
+<d-citation-list></d-citation-list>
+</d-appendix>
+<d-bibliography src="bibliography.bib"></d-bibliography>
+<script src="index.bundle.js" type="text/javascript"></script></body>
